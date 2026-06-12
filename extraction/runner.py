@@ -26,6 +26,7 @@ from extraction.extractors import (
 from extraction.landing import make_run_id, utc_now, write_landing_file, write_manifest
 from extraction.plaid_client import build_client, get_access_token
 from extraction.state import get_cursor, save_cursor
+from transformation.runner import run_transformation
 
 logger = logging.getLogger(__name__)
 
@@ -91,6 +92,12 @@ def run_extraction():
         save_cursor(transactions["next_cursor"])
         manifest["cursor_after"] = transactions["next_cursor"]
         manifest["status"] = "success"
+
+        # Extraction is complete and the cursor is persisted — hand the
+        # manifest to the transformation layer. If it raises, extraction
+        # still counts as succeeded (cursor already saved); recovery is
+        # to re-run: python -m transformation <manifest file>.
+        run_transformation(manifest)
         return manifest
 
     except Exception as exc:
