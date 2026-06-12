@@ -1,0 +1,15 @@
+# Secrets — never commit credentials
+.env
+credential_plaid
+
+# Local state (access token + sync cursor live here)
+state/
+
+# Landed raw data and run manifests
+data/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
